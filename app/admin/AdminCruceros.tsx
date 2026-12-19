@@ -4,7 +4,7 @@
 // Para que todos los vean: agrégalos en Supabase → Table Editor → cruceros (mismos campos).
 
 import { useState } from "react";
-import { NAVIERAS, enlaceExpedia, type Crucero, type EstadoCrucero } from "@/lib/cruceros";
+import { NAVIERAS, enlaceExpedia, esEnlaceExpedia, type Crucero, type EstadoCrucero } from "@/lib/cruceros";
 import { diaCorto, dinero, revisado } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
@@ -40,7 +40,7 @@ export function AdminCruceros() {
     const anterior = f.precioAnterior ? Math.round(Number(f.precioAnterior) * 100) : null;
     if (anterior !== null && anterior <= precio) err.push("El precio anterior debe ser mayor que el actual, o déjalo vacío.");
     const enlace = f.enlace.trim();
-    if (enlace && !/^https:\/\/([a-z0-9-]+\.)*expedia\.[a-z.]+\//i.test(enlace)) err.push("El enlace debe ser de Expedia (https://www.expedia.com/…).");
+    if (enlace && !esEnlaceExpedia(enlace)) err.push("El enlace debe ser de Expedia (https://www.expedia.com/…).");
     if (!f.venceEn) err.push("Falta la fecha de vencimiento.");
     setErrores(err);
     if (err.length) return;
@@ -62,7 +62,7 @@ export function AdminCruceros() {
     <section aria-labelledby="t-cruceros" style={{ display: "grid", gap: 24 }}>
       <div>
         <h2 id="t-cruceros" className="titulo-seccion">Cargar cruceros</h2>
-        <p className="bajada">Pega el enlace de afiliado de Expedia de cada crucero. Si lo dejas vacío, el botón lleva a la página de cruceros de Expedia.</p>
+        <p className="bajada">Pega el enlace de afiliado de Expedia de cada crucero. Si lo dejas vacío, el botón abre la búsqueda de Expedia con el puerto, la naviera y la fecha de ese crucero (sin comisión).</p>
       </div>
       <form onSubmit={guardar} noValidate className="caja" style={{ display: "grid", gap: 16 }} aria-label="Nuevo crucero">
         <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
@@ -80,7 +80,7 @@ export function AdminCruceros() {
         </div>
         <div className="campo"><label htmlFor="c-escalas">Escalas (separadas por coma)</label><input id="c-escalas" value={f.escalas} onChange={set("escalas")} placeholder="San Juan, Aruba, Curazao, Bonaire, San Juan" /></div>
         <div className="campo"><label htmlFor="c-incluye">Incluye</label><input id="c-incluye" value={f.incluye} onChange={set("incluye")} /></div>
-        <div className="campo"><label htmlFor="c-enlace">Enlace de afiliado de Expedia</label><input id="c-enlace" value={f.enlace} onChange={set("enlace")} placeholder="https://www.expedia.com/…" /><span className="ayuda">Cuando Expedia te apruebe, créalo con su generador de enlaces.</span></div>
+        <div className="campo"><label htmlFor="c-enlace">Enlace de afiliado de Expedia</label><input id="c-enlace" value={f.enlace} onChange={set("enlace")} placeholder="https://www.expedia.com/…" /><span className="ayuda">Busca el crucero en Expedia, copia la dirección y conviértela en enlace de afiliado con el generador de Expedia.</span></div>
         {errores.length > 0 && <ul role="alert" style={{ margin: 0, paddingLeft: 20, color: "#9b1c1c", fontWeight: 700 }}>{errores.map((e) => <li key={e}>{e}</li>)}</ul>}
         <button type="submit" className="btn" style={{ justifySelf: "start" }}>Guardar borrador</button>
         <p role="status" style={{ fontWeight: 700 }}>{estado}</p>

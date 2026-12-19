@@ -88,4 +88,4 @@ Después de cambiar variables en Vercel hay que redesplegar. En Supabase, corre 
 ## Cruceros
 
 - Se cargan a mano: en `/admin` (se guarda en el navegador) o en Supabase → Table Editor → `cruceros` (lo ven todos). Antes, corre `supabase/migrations/0004_cruceros.sql`.
-- Cada crucero puede llevar su enlace de afiliado de Expedia. Si no tiene, el botón usa `NEXT_PUBLIC_EXPEDIA_CRUCEROS_URL` (Vercel) y, si tampoco está, la página de cruceros de Expedia sin comisión.
+- Cada crucero puede llevar su enlace de afiliado de Expedia. Si no tiene, el botón abre la búsqueda de Expedia ya llena con el puerto (SJU), la naviera y la fecha de salida de ese crucero (sin comisión). Los códigos de naviera están en `src/lib/cruceros.ts`.

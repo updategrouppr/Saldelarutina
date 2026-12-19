@@ -1,16 +1,22 @@
 name: Diagnóstico Google Flights
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      formatos: { description: "Formatos separados por coma (vacío = todos)", required: false, default: "" }
+permissions:
+  contents: write
 jobs:
   revisar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
-      - run: |
-          node scripts/diagnostico/google-flights.mjs "$URL1" "$URL2" "$URL3"
+      - run: node scripts/diagnostico/google-flights.mjs
         env:
-          URL1: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTEyagcIARIDU0pVcgcIARIDTUFEGh4SCjIwMjctMDItMTlqBwgBEgNNQURyBwgBEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR"
-          URL2: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTEyagcIARIDU0pVcgcIARIDT1JEGh4SCjIwMjctMDItMTlqBwgBEgNPUkRyBwgBEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR"
-          URL3: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTEyagcIARIDU0pVcgcIARIDTUNPGh4SCjIwMjctMDItMTlqBwgBEgNNQ09yBwgBEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR"
-      - uses: actions/upload-artifact@v4
-        with: { name: capturas, path: "gf-*.png" }
+          FORMATOS: ${{ inputs.formatos }}
+      - name: Guardar capturas en la rama diagnostico-capturas
+        run: |
+          cd capturas
+          git init -q -b diagnostico-capturas && git add . 
+          git -c user.name=robot -c user.email=robot@example.com commit -qm "capturas $GITHUB_RUN_ID"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" diagnostico-capturas

@@ -80,8 +80,9 @@ async function revisarSupabase(cfg: ReturnType<typeof configSupabase>) {
   try {
     const lector = createClient(cfg.url, cfg.llave, { auth: { persistSession: false } });
     for (const tabla of ["destinos", "observaciones", "ofertas", "perfiles", "alertas", "avisos", "ejecuciones"]) {
-      const { error, count } = await lector.from(tabla).select("*", { count: "exact", head: true });
-      console.log(`  tabla ${tabla}: ${error ? "⚠️ " + error.message : `ok (${count ?? 0} filas)`}`);
+      const { error, count } = await lector.from(tabla).select("*", { count: "exact" }).limit(1);
+      const detalle = error ? [error.code, error.message, error.details, error.hint].filter(Boolean).join(" · ") || JSON.stringify(error) : "";
+      console.log(`  tabla ${tabla}: ${error ? "⚠️ " + detalle : `ok (${count ?? 0} filas)`}`);
     }
   } catch (e) {
     console.log(`Supabase: ⚠️ no conecta (${(e as Error).message})`);

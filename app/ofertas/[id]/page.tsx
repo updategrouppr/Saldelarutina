@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
 import { IconoAvion, IconoCheck, IconoExterno, IconoIzq } from "@/components/Iconos";
 import { ORIGENES } from "@/lib/data";
 import { ahorro, diaCorto, dinero, enlaceGoogleFlights, fechaLarga, noches, revisado, nombreAerolinea } from "@/lib/format";
@@ -11,7 +10,6 @@ import { useStore } from "@/lib/store";
 export default function Detalle() {
   const { id } = useParams<{ id: string }>();
   const { ofertas, guardados, alternarGuardado, listo } = useStore();
-  const [aviso, setAviso] = useState(false);
   const o = ofertas.find((x) => x.id === id);
 
   if (!listo) return <div className="contenedor seccion">Cargando…</div>;
@@ -27,6 +25,8 @@ export default function Detalle() {
   }
 
   const vencida = o.estado === "vencida";
+  const afiliado = !!o.enlace && /^https:\/\/(www\.)?aviasales\.com\//.test(o.enlace);
+  const destino = afiliado ? o.enlace! : enlaceGoogleFlights(o);
   const guardada = guardados.includes(o.id);
   const a = ahorro(o);
   const n = noches(o);
@@ -95,9 +95,15 @@ export default function Detalle() {
         </div>
       ) : (
         <div style={{ display: "grid", gap: 12 }}>
-          <button type="button" className="btn btn-bloque" style={{ minHeight: 56, fontSize: "1.0625rem" }} onClick={() => setAviso(true)} aria-expanded={aviso} aria-controls="salida-proveedor">
-            Ver en el proveedor <IconoExterno />
-          </button>
+          {/* Enlace directo: en el celular el aviso previo quedaba fuera de pantalla y parecía que el botón no hacía nada. */}
+          <a className="btn btn-bloque" style={{ minHeight: 56, fontSize: "1.0625rem" }} href={destino} target="_blank" rel={afiliado ? "noopener noreferrer sponsored" : "noopener noreferrer"}>
+            {afiliado ? `Ver en ${o.fuente}` : "Buscar en Google Flights"} <IconoExterno />
+          </a>
+          <p className="ayuda" style={{ textAlign: "center" }}>
+            {afiliado ? <>Se abre {o.fuente}. Si compras, podemos recibir una comisión sin costo extra para ti. </> : null}
+            Confirma el total, el equipaje y las condiciones antes de pagar.
+            {afiliado && <> <a href={enlaceGoogleFlights(o)} target="_blank" rel="noopener noreferrer">Comparar en Google Flights</a></>}
+          </p>
           <div style={{ display: "grid", gap: 12, gridTemplateColumns: "1fr 1fr" }}>
             <button type="button" className="btn btn-sec" onClick={() => alternarGuardado(o.id)} aria-pressed={guardada}>
               {guardada ? <><IconoCheck /> Guardada</> : "Guardar"}
@@ -110,22 +116,6 @@ export default function Detalle() {
         </div>
       )}
 
-      {aviso && !vencida && (
-        <div id="salida-proveedor" className="caja" role="region" aria-label="Antes de salir" style={{ display: "grid", gap: 16, background: "var(--cian-claro)" }}>
-          <h2 style={{ fontSize: "1.375rem" }}>Antes de salir</h2>
-          <p>
-            {o.enlace ? <>Vas a ver este vuelo en <strong>{o.fuente}</strong>. Si compras, podemos recibir una comisión sin costo extra para ti.</> : <>Vas a buscar este vuelo en Google Flights. El boleto lo vende <strong>{o.fuente}</strong> y lo pagas allí.</>} Confirma el total, el
-            equipaje y las condiciones antes de pagar. Cambios y reembolsos se gestionan con el vendedor.
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            {o.enlace && /^https:\/\/(www\.)?aviasales\.com\//.test(o.enlace) && (
-              <a className="btn btn-oscuro" href={o.enlace} target="_blank" rel="noopener noreferrer sponsored">Abrir {o.fuente} <IconoExterno /></a>
-            )}
-            <a className={o.enlace ? "btn btn-sec" : "btn btn-oscuro"} href={enlaceGoogleFlights(o)} target="_blank" rel="noopener noreferrer">{o.enlace ? "Comparar en Google Flights" : "Abrir Google Flights"} <IconoExterno /></a>
-            <button type="button" className="btn btn-sec" onClick={() => setAviso(false)}>Seguir aquí</button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

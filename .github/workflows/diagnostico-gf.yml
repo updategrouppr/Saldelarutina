@@ -14,9 +14,10 @@ jobs:
       - run: node scripts/diagnostico/google-flights.mjs
         env:
           FORMATOS: ${{ inputs.formatos }}
+          UNA: "1"
       - name: Guardar capturas en la rama diagnostico-capturas
         run: |
           cd capturas
-          git init -q -b diagnostico-capturas && git add . 
+          git init -q -b diagnostico-capturas && git add . && git commit -qm vacio --allow-empty
           git -c user.name=robot -c user.email=robot@example.com commit -qm "capturas $GITHUB_RUN_ID"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" diagnostico-capturas

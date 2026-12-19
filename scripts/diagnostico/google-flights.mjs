@@ -3,7 +3,7 @@
 import { chromium, devices } from "playwright";
 import { mkdirSync } from "node:fs";
 
-const RUTAS = [
+const RUTAS = process.env.UNA ? [["SJU", "MAD", "2027-02-12", "2027-02-19"]] : [
   ["SJU", "MAD", "2027-02-12", "2027-02-19"],
   ["SJU", "ORD", "2027-01-20", "2027-01-27"],
   ["BQN", "MCO", "2027-03-05", "2027-03-10"],
@@ -36,6 +36,29 @@ const solo = process.env.FORMATOS?.split(",").filter(Boolean);
 
 mkdirSync("capturas", { recursive: true });
 const b = await chromium.launch();
+
+// Control: llenar el formulario como una persona y ver qué enlace arma Google.
+{
+  const c = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  const p = await c.newPage();
+  try {
+    await p.goto("https://www.google.com/travel/flights?hl=en&gl=US&curr=USD", { waitUntil: "domcontentloaded" });
+    await p.waitForTimeout(4000);
+    for (const [etiqueta, codigo] of [["Where from?", "SJU"], ["Where to?", "MAD"]]) {
+      const i = p.locator(`input[aria-label="${etiqueta}"]`).first();
+      await i.click(); await p.keyboard.press("Control+A"); await p.keyboard.type(codigo, { delay: 80 });
+      await p.waitForTimeout(2000);
+      await p.locator('[role="option"]').first().click();
+      await p.waitForTimeout(800);
+    }
+    await p.locator('button[aria-label="Search"], button:has-text("Search")').first().click();
+    await p.waitForTimeout(9000);
+    const cuerpo = (await p.innerText("body")).replace(/\s+/g, " ");
+    console.log(`[control] final=${p.url()}\n   resultados=${/(Top departing|Best departing|Departing flights|Other departing)/i.test(cuerpo)}\n   texto=${cuerpo.slice(0, 500)}`);
+    await p.screenshot({ path: "capturas/control.png" });
+  } catch (e) { console.log(`[control] ERROR ${e.message.split("\n")[0]}`); await p.screenshot({ path: "capturas/control.png" }).catch(() => {}); }
+  await c.close();
+}
 for (const [equipo, ctx] of [["iphone", { ...devices["iPhone 13"], locale: "es-419" }], ["pc", { viewport: { width: 1280, height: 900 }, locale: "es-419" }]]) {
   for (const [nombre, f] of Object.entries(FORMATOS)) {
     if (solo?.length && !solo.includes(nombre)) continue;

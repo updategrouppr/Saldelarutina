@@ -13,19 +13,21 @@ const varint = (n) => { const o = []; while (n > 127) { o.push((n & 127) | 128);
 const fv = (f, v) => [...varint(f << 3), ...varint(v)];
 const fb = (f, b) => [...varint((f << 3) | 2), ...varint(b.length), ...b];
 const tx = (s) => [...Buffer.from(s)];
-const b64 = (b) => encodeURIComponent(Buffer.from(b).toString("base64"));
+const b64 = (b, web) => web ? Buffer.from(b).toString("base64url") : encodeURIComponent(Buffer.from(b).toString("base64"));
 function tfs({ tipo, cabecera, extra }, a, b, ida, vuelta) {
   const ap = (c) => (c.startsWith("/m/") ? [...fv(1, 2), ...fb(2, tx(c))] : tipo ? [...fv(1, 1), ...fb(2, tx(c))] : fb(2, tx(c)));
   const tramo = (f, x, y) => [...fb(2, tx(f)), ...fb(13, ap(x)), ...fb(14, ap(y))];
   return b64([
     ...(cabecera ? [...fv(1, 28), ...fv(2, 2)] : []),
     ...fb(3, tramo(ida, a, b)), ...fb(3, tramo(vuelta, b, a)),
-    ...fv(8, 1), ...fv(9, 1), ...fv(19, 1),
-    ...(extra ? [...fv(14, 1), ...fb(16, [...fv(1, 0xffffffff)])] : []),
-  ]);
+    ...fv(8, 1), ...fv(9, 1),
+    ...(extra ? [...fv(14, 1), ...fb(16, [0x08, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01])] : []),
+    ...fv(19, 1),
+  ], extra);
 }
 const FORMATOS = {
   actual: (a, b, i, v) => `https://www.google.com/travel/flights/search?tfs=${tfs({ tipo: 1, cabecera: 1 }, a, b, i, v)}&curr=USD&hl=es-419&gl=PR`,
+  google: (a, b, i, v) => `https://www.google.com/travel/flights/search?tfs=${tfs({ tipo: 1, cabecera: 1, extra: 1 }, a, b, i, v)}&tfu=EgYIABABGAA&curr=USD&hl=es-419&gl=PR`,
   simple: (a, b, i, v) => `https://www.google.com/travel/flights/search?tfs=${tfs({}, a, b, i, v)}&curr=USD&hl=es-419&gl=PR`,
   sinSearch: (a, b, i, v) => `https://www.google.com/travel/flights?tfs=${tfs({ tipo: 1, cabecera: 1 }, a, b, i, v)}&curr=USD&hl=es-419&gl=PR`,
   qIngles: (a, b, i, v) => `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights to ${b} from ${a} on ${i} through ${v}`)}&curr=USD&hl=es-419&gl=PR`,

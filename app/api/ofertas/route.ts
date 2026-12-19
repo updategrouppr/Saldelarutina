@@ -26,7 +26,7 @@ export async function GET() {
     .in("estado", ["publicada", "vencida"])
     .order("precio_cents")
     .limit(1000);
-  if (error) return NextResponse.json({ fuente: "error", ofertas: [] }, { status: 502 });
+  if (error) return NextResponse.json({ fuente: "error", detalle: error.message, ofertas: [] }, { status: 502 });
 
   const ofertas: Oferta[] = (data as unknown as Fila[]).map((f) => ({
     id: f.id, origen: f.origen, destino: f.destino,

@@ -22,6 +22,15 @@ export const viewport: Viewport = { themeColor: "#101114" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es-PR" className={mont.variable}>
+      <head>
+        {/* Travelpayouts: verificación del sitio y enlaces de afiliado */}
+        <script
+          data-cmp-ab="2"
+          dangerouslySetInnerHTML={{
+            __html: `(function () { var script = document.createElement("script"); script.async = 1; script.setAttribute("data-cmp-ab","2"); script.src = 'https://emrldco.com/NjIwMjAx.js?t=620201'; document.head.appendChild(script); })();`,
+          }}
+        />
+      </head>
       <body>
         <StoreProvider>
           <Cabecera />

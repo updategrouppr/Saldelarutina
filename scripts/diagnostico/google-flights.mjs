@@ -38,7 +38,7 @@ mkdirSync("capturas", { recursive: true });
 const b = await chromium.launch();
 for (const [equipo, ctx] of [["iphone", { ...devices["iPhone 13"], locale: "es-419" }], ["pc", { viewport: { width: 1280, height: 900 }, locale: "es-419" }]]) {
   for (const [nombre, f] of Object.entries(FORMATOS)) {
-    if (solo && !solo.includes(nombre)) continue;
+    if (solo?.length && !solo.includes(nombre)) continue;
     for (const [n, r] of RUTAS.entries()) {
       const c = await b.newContext(ctx);
       const p = await c.newPage();

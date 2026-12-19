@@ -13,3 +13,12 @@ jobs:
           echo "== chunks con expedia"; for js in $(grep -o '/_next/static/chunks/[^"]*\.js' /tmp/d.html | sort -u); do curl -s "https://saldelarutina.vercel.app$js" | grep -o 'https://[a-z./]*expedia[^"]\{0,120\}' ; done | sort -u
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
           for u in https://www.expedia.com/Cruises https://www.expedia.com/cruises https://www.expedia.com/Cruise-Search; do echo "== $u"; curl -s -o /dev/null -A "$UA" -L --max-redirs 5 -w "HTTP %{http_code} final=%{url_effective}\n" "$u"; done
+      - name: Rutas de todas las ofertas
+        run: |
+          curl -s "https://saldelarutina.vercel.app/api/ofertas?d=$GITHUB_RUN_ID-b" > o.json
+          node -e '
+            const j = JSON.parse(require("fs").readFileSync("o.json","utf8"));
+            const l = Array.isArray(j) ? j : (j.ofertas ?? j.data ?? Object.values(j).find(Array.isArray) ?? []);
+            console.log("total", l.length, "claves", Object.keys(l[0] ?? {}).join(","));
+            for (const o of l) console.log([o.origen, o.destino, o.salida, o.regreso, (o.enlace ?? "").match(/[?&]t=[^&]*/)?.[0] ?? (o.enlace ?? "").slice(0, 60)].join(" "));
+          '

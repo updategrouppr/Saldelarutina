@@ -31,16 +31,23 @@ function tramo(fecha: string, desde: string, hasta: string): number[] {
   ];
 }
 
+// Google usa base64 "web" (- y _ en vez de + y /) y sin relleno "=".
 function base64(bytes: number[]): string {
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
-  return typeof btoa === "function" ? btoa(bin) : Buffer.from(bytes).toString("base64");
+  const b64 = typeof btoa === "function" ? btoa(bin) : Buffer.from(bytes).toString("base64");
+  return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-// El enlace de Aviasales trae los aeropuertos exactos (…SJUORD…); si no, se usa el principal de la ciudad.
+// Campos 14 y 16 tal cual aparecen en los enlaces que arma el propio Google (16.1 = sin límite).
+const SIN_LIMITE = [0x08, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01];
+
+// El enlace de Aviasales trae los aeropuertos exactos de la ida: …SJUORD… directo o …SJUMCOMDW… con escalas
+// (primero = salida, último = llegada). Si no se puede leer, se usa el principal de la ciudad.
 export function aeropuertos(o: Pick<Oferta, "origen" | "destino" | "enlace">): [string, string] {
-  const m = o.enlace?.match(/[?&]t=[A-Z0-9]{2}\d+?([A-Z]{3})([A-Z]{3})\d/);
-  if (m && m[1] === o.origen) return [m[1], m[2]];
+  const m = o.enlace?.match(/[?&]t=[A-Z0-9]{2}\d+?((?:[A-Z]{3}){2,})\d/);
+  const ida = m?.[1];
+  if (ida && ida.slice(0, 3) === o.origen) return [ida.slice(0, 3), ida.slice(-3)];
   return [PRINCIPAL[o.origen] ?? o.origen, PRINCIPAL[o.destino] ?? o.destino];
 }
 
@@ -52,7 +59,10 @@ export function enlaceGoogleFlights(o: Pick<Oferta, "origen" | "destino" | "sali
     ...(o.regreso ? campoBytes(3, tramo(o.regreso, hasta, desde)) : []),
     ...campoVarint(8, 1),               // 1 adulto
     ...campoVarint(9, 1),               // económica
+    ...campoVarint(14, 1),
+    ...campoBytes(16, SIN_LIMITE),
     ...campoVarint(19, o.regreso ? 1 : 2), // ida y vuelta / solo ida
   ];
-  return `https://www.google.com/travel/flights/search?tfs=${encodeURIComponent(base64(bytes))}&curr=USD&hl=es-419&gl=PR`;
+  // Mismo orden de campos y mismo "tfu" que los enlaces de resultados de Google.
+  return `https://www.google.com/travel/flights/search?tfs=${base64(bytes)}&tfu=EgYIABABGAA&curr=USD&hl=es-419&gl=PR`;
 }

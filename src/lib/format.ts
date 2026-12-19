@@ -82,3 +82,17 @@ export function diaCorto(iso: string): string {
   const dia = new Date(Date.UTC(a, m - 1, d)).getUTCDay();
   return `${DIAS[dia]} ${d}/${m}`;
 }
+
+// El robot guarda el código IATA de la aerolínea; aquí se muestra el nombre.
+const AEROLINEAS: Record<string, string> = {
+  AA: "American", B6: "JetBlue", DL: "Delta", UA: "United", WN: "Southwest", F9: "Frontier", NK: "Spirit",
+  AS: "Alaska", G4: "Allegiant", SY: "Sun Country", AC: "Air Canada", WS: "WestJet", TS: "Air Transat",
+  IB: "Iberia", UX: "Air Europa", BA: "British Airways", AF: "Air France", KL: "KLM", LH: "Lufthansa",
+  TP: "TAP Portugal", AZ: "ITA Airways", VS: "Virgin Atlantic", CM: "Copa", AV: "Avianca", LA: "LATAM",
+  AM: "Aeroméxico", Y4: "Volaris", VB: "Viva", DM: "Arajet", JY: "interCaribbean", "5Y": "Atlas",
+  LI: "LIAT", BW: "Caribbean Airlines", PU: "Plus Ultra", "9V": "Avior", P5: "Wingo", "2K": "Avianca Ecuador",
+  H2: "SKY", JA: "JetSMART", G3: "GOL", AD: "Azul", TK: "Turkish", EK: "Emirates", QR: "Qatar",
+};
+export function nombreAerolinea(codigo: string): string {
+  return AEROLINEAS[codigo?.toUpperCase()] ?? codigo;
+}

@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { IconoAvion, IconoCheck, IconoExterno, IconoIzq } from "@/components/Iconos";
 import { ORIGENES } from "@/lib/data";
-import { ahorro, diaCorto, dinero, enlaceGoogleFlights, fechaLarga, noches, revisado } from "@/lib/format";
+import { ahorro, diaCorto, dinero, enlaceGoogleFlights, fechaLarga, noches, revisado, nombreAerolinea } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
 export default function Detalle() {
@@ -67,7 +67,7 @@ export default function Detalle() {
               ["Sale", fechaLarga(o.salida)],
               ["Regresa", o.regreso ? fechaLarga(o.regreso) : "Solo ida"],
               ["Estancia", n ? `${n} noches` : "—"],
-              ["Aerolínea", o.aerolinea],
+              ["Aerolínea", nombreAerolinea(o.aerolinea)],
               ["Equipaje", o.equipaje],
             ].map(([k, v]) => (
               <div key={k} className="campo-pase"><dt>{k}</dt><dd>{v}</dd></div>

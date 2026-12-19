@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { Oferta } from "@/lib/data";
 import { ORIGENES } from "@/lib/data";
-import { ahorro, diaCorto, dinero, noches } from "@/lib/format";
+import { ahorro, diaCorto, dinero, noches, nombreAerolinea } from "@/lib/format";
 import { IconoAvion } from "./Iconos";
 
 function iniciales(aero: string) {
@@ -21,7 +21,7 @@ export function Pase({ o }: { o: Oferta }) {
   return (
     <Link href={`/ofertas/${o.id}`} className="pase" aria-label={`${ciudadOrigen(o.origen)} a ${o.ciudad}, ${dinero(o.precioCents)} por persona`}>
       <div className="pase-cab">
-        <span className="aero"><i aria-hidden="true">{iniciales(o.aerolinea)}</i>{o.aerolinea}</span>
+        <span className="aero"><i aria-hidden="true">{iniciales(nombreAerolinea(o.aerolinea))}</i>{nombreAerolinea(o.aerolinea)}</span>
         <span className="etiquetas">
           {o.ejemplo && <span className="chip">Ejemplo</span>}
           {a && <span className="chip chip-amarillo">Bajó {a.pct}%</span>}
@@ -73,7 +73,7 @@ export function Destino({ o }: { o: Oferta }) {
       </div>
       <div className="destino-cuerpo">
         <h3>{o.ciudad}</h3>
-        <p className="meta">{o.escalas === 0 ? "Directo" : `${o.escalas} escala`} · {o.aerolinea}</p>
+        <p className="meta">{o.escalas === 0 ? "Directo" : `${o.escalas} escala`} · {nombreAerolinea(o.aerolinea)}</p>
         <p className="meta">{diaCorto(o.salida)} ▸ {o.regreso ? diaCorto(o.regreso) : "solo ida"}</p>
         <p className="desde">desde {dinero(o.precioCents)} <small>por persona</small></p>
       </div>

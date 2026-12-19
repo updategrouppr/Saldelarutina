@@ -50,3 +50,6 @@ export const IconoDer = (p: P) => (
 export const IconoLupa = (p: P) => (
   <svg {...base} {...p}><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
 );
+export const IconoBarco = (p: P) => (
+  <svg {...base} {...p}><path d="M3 17c1.5 1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0" /><path d="M5 14 4 10h16l-1 4" /><path d="M7 10V6h10v4M12 3v3" /></svg>
+);

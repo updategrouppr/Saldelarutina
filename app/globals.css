@@ -269,3 +269,14 @@ a.pase:hover { transform: translateY(-3px); }
 }
 @media (min-width: 1024px) { [data-solo-movil] { display: none !important; } }
 @media (min-width: 1024px) { .filtros { flex-wrap: wrap; overflow: visible; } }
+
+/* ---------- Cruceros ---------- */
+.arte-mar { background: #7fd6f0; }
+.crucero .destino-arte .noches { font-size: 1rem; font-weight: 700; line-height: 1; }
+.crucero .destino-arte .noches b { display: block; font-size: 3.5rem; font-weight: 900; letter-spacing: -.02em; }
+.itinerario { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.itinerario li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; position: relative; padding-bottom: 16px; font-weight: 600; }
+.itinerario li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--cian); border: 3px solid var(--blanco); box-shadow: 0 0 0 2px var(--cian); margin: 4px 0 0 5px; }
+.itinerario li:not(:last-child)::after { content: ""; position: absolute; left: 12px; top: 22px; bottom: 0; border-left: 2px dashed var(--linea); }
+.itinerario li.puerto::before { background: var(--amarillo); box-shadow: 0 0 0 2px var(--negro); }
+a.modo:hover span.icono { background: var(--cian); color: var(--negro); }

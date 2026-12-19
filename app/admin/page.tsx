@@ -8,6 +8,7 @@ import { useState } from "react";
 import { ORIGENES, REGIONES, type EstadoOferta, type Oferta, type Region } from "@/lib/data";
 import { ahorro, dinero, rangoFechas, revisado } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { AdminCruceros } from "./AdminCruceros";
 
 const VACIA = {
   origen: "SJU", destino: "", ciudad: "", pais: "", region: "Estados Unidos" as Region, aerolinea: "", fuente: "",
@@ -129,6 +130,8 @@ export default function Admin() {
           </table>
         </div>
       </section>
+
+      <AdminCruceros />
     </div>
   );
 }

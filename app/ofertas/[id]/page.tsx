@@ -9,10 +9,10 @@ import { useStore } from "@/lib/store";
 
 export default function Detalle() {
   const { id } = useParams<{ id: string }>();
-  const { ofertas, guardados, alternarGuardado, listo } = useStore();
+  const { ofertas, guardados, alternarGuardado, listo, remotoListo } = useStore();
   const o = ofertas.find((x) => x.id === id);
 
-  if (!listo) return <div className="contenedor seccion">Cargando…</div>;
+  if (!listo || (!o && !remotoListo)) return <div className="contenedor seccion">Cargando…</div>;
   if (!o || o.estado === "borrador" || o.estado === "revisada") {
     return (
       <div className="contenedor seccion">

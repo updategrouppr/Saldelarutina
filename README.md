@@ -84,3 +84,8 @@ Pendiente de validar: el formato del enlace de afiliado con `marker` (usar el fo
 | Vercel → Environment Variables | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | **Publishable** key de Supabase |
 
 Después de cambiar variables en Vercel hay que redesplegar. En Supabase, corre `supabase/migrations/0001_inicio.sql` y luego `0002_permisos.sql`.
+
+## Cruceros
+
+- Se cargan a mano: en `/admin` (se guarda en el navegador) o en Supabase → Table Editor → `cruceros` (lo ven todos). Antes, corre `supabase/migrations/0004_cruceros.sql`.
+- Cada crucero puede llevar su enlace de afiliado de Expedia. Si no tiene, el botón usa `NEXT_PUBLIC_EXPEDIA_CRUCEROS_URL` (Vercel) y, si tampoco está, la página de cruceros de Expedia sin comisión.

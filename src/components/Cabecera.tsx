@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store";
 
 const ESCRITORIO = [
   { href: "/explorar", texto: "Explorar" },
+  { href: "/cruceros", texto: "Cruceros" },
   { href: "/alertas", texto: "Alertas" },
   { href: "/guardados", texto: "Guardados" },
   { href: "/membresia", texto: "Membresía" },

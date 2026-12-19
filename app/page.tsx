@@ -5,7 +5,8 @@ import { useMemo } from "react";
 import { Buscador } from "@/components/Buscador";
 import { Carrusel } from "@/components/Carrusel";
 import { Destino, Pase } from "@/components/Pase";
-import { IconoAvion, IconoCama, IconoMaleta } from "@/components/Iconos";
+import { TarjetaCrucero } from "@/components/Crucero";
+import { IconoAvion, IconoBarco, IconoCama } from "@/components/Iconos";
 import { PREMIUM } from "@/lib/data";
 import { ahorro, dinero } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -17,7 +18,7 @@ const PASOS = [
 ];
 
 export default function Inicio() {
-  const { publicadas, perfil } = useStore();
+  const { publicadas, perfil, crucerosPublicados } = useStore();
   const desdeOrigen = useMemo(() => publicadas.filter((o) => o.origen === perfil.origen), [publicadas, perfil.origen]);
   const bajaron = desdeOrigen.filter((o) => ahorro(o)).slice(0, 3);
   const tope = desdeOrigen.length ? Math.ceil(desdeOrigen[Math.min(desdeOrigen.length - 1, 5)].precioCents / 10000) * 100 : 0;
@@ -31,7 +32,7 @@ export default function Inicio() {
             <div className="modos" role="group" aria-label="Qué buscas">
               <button type="button" className="modo" aria-pressed="true"><span className="icono"><IconoAvion /></span>Vuelos</button>
               <button type="button" className="modo" disabled aria-pressed="false"><span className="icono"><IconoCama /></span>Hoteles <small>Pronto</small></button>
-              <button type="button" className="modo" disabled aria-pressed="false"><span className="icono"><IconoMaleta /></span>Paquetes <small>Pronto</small></button>
+              <Link href="/cruceros" className="modo" style={{ textDecoration: "none" }}><span className="icono"><IconoBarco /></span>Cruceros</Link>
             </div>
             <h1>¿Adónde sale <em>barato</em> volar hoy?</h1>
             <p style={{ color: "var(--gris-claro)", fontSize: "1.125rem", maxWidth: "48ch" }}>
@@ -90,6 +91,23 @@ export default function Inicio() {
             <div className="rejilla">
               {bajaron.map((o) => <Pase key={o.id} o={o} />)}
             </div>
+          </div>
+        </section>
+      )}
+
+      {crucerosPublicados.length > 0 && (
+        <section className="seccion" style={{ paddingTop: 0 }}>
+          <div className="contenedor">
+            <div className="cabeza-seccion">
+              <div>
+                <h2 className="titulo-seccion">Cruceros desde San Juan</h2>
+                <p className="bajada">Salidas escogidas por el equipo · precio desde, por persona.</p>
+              </div>
+              <Link href="/cruceros" className="btn btn-oscuro btn-chico">Ver cruceros</Link>
+            </div>
+            <Carrusel etiqueta="Cruceros desde San Juan">
+              {crucerosPublicados.slice(0, 8).map((c) => <TarjetaCrucero key={c.id} c={c} />)}
+            </Carrusel>
           </div>
         </section>
       )}

@@ -12,14 +12,30 @@ type Fila = {
   destinos: { ciudad: string; pais: string; region: string } | null;
 };
 
+// Acepta la URL completa o solo el ID del proyecto.
+function normalizarUrl(valor: string): string {
+  const v = valor.trim().replace(/\/+$/, "");
+  if (/^https?:\/\//i.test(v)) return v.replace(/\/(rest|auth)\/v1.*$/i, "");
+  if (/^[a-z0-9]{10,40}$/i.test(v)) return `https://${v.toLowerCase()}.supabase.co`;
+  return v;
+}
+
 export async function GET() {
+  try {
+    return await leer();
+  } catch (e) {
+    return NextResponse.json({ fuente: "error", detalle: (e as Error).message, ofertas: [] }, { status: 502 });
+  }
+}
+
+async function leer() {
   // Acepta los nombres que pone la integración de Supabase en Vercel y los nuestros. Solo llaves públicas.
   const e = process.env;
   const url = e.NEXT_PUBLIC_SUPABASE_URL || e.SUPABASE_URL;
   const key = e.NEXT_PUBLIC_SUPABASE_ANON_KEY || e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || e.SUPABASE_ANON_KEY || e.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return NextResponse.json({ fuente: "demo", ofertas: [] });
 
-  const db = createClient(url, key, { auth: { persistSession: false } });
+  const db = createClient(normalizarUrl(url), key.trim(), { auth: { persistSession: false } });
   const { data, error } = await db
     .from("ofertas")
     .select("id,origen,destino,salida,regreso,precio_cents,precio_anterior_cents,aerolinea,escalas,equipaje,vendedor,enlace,estado,revisado_en,vence_en,destinos(ciudad,pais,region)")

@@ -26,8 +26,8 @@ const texto = (s: string) => Array.from(new TextEncoder().encode(s));
 function tramo(fecha: string, desde: string, hasta: string): number[] {
   return [
     ...campoBytes(2, texto(fecha)),
-    ...campoBytes(13, campoBytes(2, texto(desde))),
-    ...campoBytes(14, campoBytes(2, texto(hasta))),
+    ...campoBytes(13, [...campoVarint(1, 1), ...campoBytes(2, texto(desde))]), // 1 = aeropuerto
+    ...campoBytes(14, [...campoVarint(1, 1), ...campoBytes(2, texto(hasta))]),
   ];
 }
 
@@ -47,6 +47,7 @@ export function aeropuertos(o: Pick<Oferta, "origen" | "destino" | "enlace">): [
 export function enlaceGoogleFlights(o: Pick<Oferta, "origen" | "destino" | "salida" | "regreso" | "enlace">): string {
   const [desde, hasta] = aeropuertos(o);
   const bytes = [
+    ...campoVarint(1, 28), ...campoVarint(2, 2), // cabecera que Google pone en sus propios enlaces
     ...campoBytes(3, tramo(o.salida, desde, hasta)),
     ...(o.regreso ? campoBytes(3, tramo(o.regreso, hasta, desde)) : []),
     ...campoVarint(8, 1),               // 1 adulto

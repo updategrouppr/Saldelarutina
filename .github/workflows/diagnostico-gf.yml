@@ -7,8 +7,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: |
-          node scripts/diagnostico/google-flights.mjs \
-            "https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjYtMTItMjJqBRIDU0pVcgUSA09SRBoaEgoyMDI3LTAxLTEwagUSA09SRHIFEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR" \
-            "https://www.google.com/travel/flights?q=Flights%20from%20SJU%20to%20CHI%20on%202026-12-22%20through%202027-01-10&curr=USD&hl=es-419&gl=PR"
+          node scripts/diagnostico/google-flights.mjs "$URL1" "$URL2"
+        env:
+          URL1: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI2LTEyLTIyagcIARIDU0pVcgcIARIDT1JEGh4SCjIwMjctMDEtMTBqBwgBEgNPUkRyBwgBEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR"
+          URL2: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI2LTEyLTIyagcIARIDU0pVcgcIARIDTUFEGh4SCjIwMjctMDEtMTBqBwgBEgNNQURyBwgBEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR"
       - uses: actions/upload-artifact@v4
         with: { name: capturas, path: "gf-*.png" }

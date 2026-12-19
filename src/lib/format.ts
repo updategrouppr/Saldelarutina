@@ -71,7 +71,7 @@ export function enlaceGoogleFlights(o: Oferta): string {
   const q = o.regreso
     ? `Flights from ${o.origen} to ${o.destino} on ${o.salida} through ${o.regreso}`
     : `One way flights from ${o.origen} to ${o.destino} on ${o.salida}`;
-  return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}`;
+  return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}&curr=USD&hl=es-419&gl=PR`;
 }
 
 const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];

@@ -26,7 +26,6 @@ export default function Detalle() {
 
   const vencida = o.estado === "vencida";
   const afiliado = !!o.enlace && /^https:\/\/(www\.)?aviasales\.com\//.test(o.enlace);
-  const destino = afiliado ? o.enlace! : enlaceGoogleFlights(o);
   const guardada = guardados.includes(o.id);
   const a = ahorro(o);
   const n = noches(o);
@@ -95,14 +94,18 @@ export default function Detalle() {
         </div>
       ) : (
         <div style={{ display: "grid", gap: 12 }}>
-          {/* Enlace directo: en el celular el aviso previo quedaba fuera de pantalla y parecía que el botón no hacía nada. */}
-          <a className="btn btn-bloque" style={{ minHeight: 56, fontSize: "1.0625rem" }} href={destino} target="_blank" rel={afiliado ? "noopener noreferrer sponsored" : "noopener noreferrer"}>
-            {afiliado ? `Ver en ${o.fuente}` : "Buscar en Google Flights"} <IconoExterno />
+          {/* Botón principal: Google Flights con ruta y fechas puestas (pedido de Christian). Aviasales queda de opción y deja comisión. */}
+          <a className="btn btn-bloque" style={{ minHeight: 56, fontSize: "1.0625rem" }} href={enlaceGoogleFlights(o)} target="_blank" rel="noopener noreferrer">
+            Ver en Google Flights <IconoExterno />
           </a>
+          {afiliado && (
+            <a className="btn btn-sec btn-bloque" href={o.enlace!} target="_blank" rel="noopener noreferrer sponsored">
+              Ver en {o.fuente} <IconoExterno />
+            </a>
+          )}
           <p className="ayuda" style={{ textAlign: "center" }}>
-            {afiliado ? <>Se abre {o.fuente}. Si compras, podemos recibir una comisión sin costo extra para ti. </> : null}
-            Confirma el total, el equipaje y las condiciones antes de pagar.
-            {afiliado && <> <a href={enlaceGoogleFlights(o)} target="_blank" rel="noopener noreferrer">Comparar en Google Flights</a></>}
+            Los precios cambian. Confirma el total, el equipaje y las condiciones antes de pagar.
+            {afiliado && <> Si compras en {o.fuente}, podemos recibir una comisión sin costo extra para ti.</>}
           </p>
           <div style={{ display: "grid", gap: 12, gridTemplateColumns: "1fr 1fr" }}>
             <button type="button" className="btn btn-sec" onClick={() => alternarGuardado(o.id)} aria-pressed={guardada}>
@@ -112,7 +115,6 @@ export default function Detalle() {
               Avísame si baja
             </Link>
           </div>
-          <p className="ayuda" style={{ textAlign: "center" }}>Los precios cambian. Confírmalo con el vendedor antes de pagar.</p>
         </div>
       )}
 

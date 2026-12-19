@@ -67,12 +67,7 @@ export function ahorro(o: Oferta): { cents: number; pct: number } | null {
  * Enlace a Google Flights. El parámetro q no está documentado oficialmente:
  * validar antes de lanzar (guía de desarrollo, p. 6). Si falla, usar la URL base.
  */
-export function enlaceGoogleFlights(o: Oferta): string {
-  const q = o.regreso
-    ? `Flights from ${o.origen} to ${o.destino} on ${o.salida} through ${o.regreso}`
-    : `One way flights from ${o.origen} to ${o.destino} on ${o.salida}`;
-  return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}&curr=USD&hl=es-419&gl=PR`;
-}
+export { enlaceGoogleFlights } from "./googleFlights";
 
 const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 

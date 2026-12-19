@@ -42,10 +42,12 @@ function base64(bytes: number[]): string {
 // Campos 14 y 16 tal cual aparecen en los enlaces que arma el propio Google (16.1 = sin límite).
 const SIN_LIMITE = [0x08, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01];
 
-// El enlace de Aviasales trae los aeropuertos exactos (…SJUORD…); si no, se usa el principal de la ciudad.
+// El enlace de Aviasales trae los aeropuertos exactos de la ida: …SJUORD… directo o …SJUMCOMDW… con escalas
+// (primero = salida, último = llegada). Si no se puede leer, se usa el principal de la ciudad.
 export function aeropuertos(o: Pick<Oferta, "origen" | "destino" | "enlace">): [string, string] {
-  const m = o.enlace?.match(/[?&]t=[A-Z0-9]{2}\d+?([A-Z]{3})([A-Z]{3})\d/);
-  if (m && m[1] === o.origen) return [m[1], m[2]];
+  const m = o.enlace?.match(/[?&]t=[A-Z0-9]{2}\d+?((?:[A-Z]{3}){2,})\d/);
+  const ida = m?.[1];
+  if (ida && ida.slice(0, 3) === o.origen) return [ida.slice(0, 3), ida.slice(-3)];
   return [PRINCIPAL[o.origen] ?? o.origen, PRINCIPAL[o.destino] ?? o.destino];
 }
 

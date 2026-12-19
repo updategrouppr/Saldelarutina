@@ -3,7 +3,7 @@
 import { chromium, devices } from "playwright";
 import { mkdirSync } from "node:fs";
 
-const RUTAS = process.env.UNA ? [["SJU", "MAD", "2027-02-12", "2027-02-19"]] : [
+const RUTAS = process.env.UNA ? [["SJU", "MAD", "2027-02-12", "2027-02-19"], ["JFK", "LHR", "2027-02-12", "2027-02-19"], ["/m/02_286", "/m/04jpl", "2027-02-12", "2027-02-19"]] : [
   ["SJU", "MAD", "2027-02-12", "2027-02-19"],
   ["SJU", "ORD", "2027-01-20", "2027-01-27"],
   ["BQN", "MCO", "2027-03-05", "2027-03-10"],
@@ -15,7 +15,7 @@ const fb = (f, b) => [...varint((f << 3) | 2), ...varint(b.length), ...b];
 const tx = (s) => [...Buffer.from(s)];
 const b64 = (b) => encodeURIComponent(Buffer.from(b).toString("base64"));
 function tfs({ tipo, cabecera, extra }, a, b, ida, vuelta) {
-  const ap = (c) => (tipo ? [...fv(1, 1), ...fb(2, tx(c))] : fb(2, tx(c)));
+  const ap = (c) => (c.startsWith("/m/") ? [...fv(1, 2), ...fb(2, tx(c))] : tipo ? [...fv(1, 1), ...fb(2, tx(c))] : fb(2, tx(c)));
   const tramo = (f, x, y) => [...fb(2, tx(f)), ...fb(13, ap(x)), ...fb(14, ap(y))];
   return b64([
     ...(cabecera ? [...fv(1, 28), ...fv(2, 2)] : []),
@@ -38,7 +38,7 @@ mkdirSync("capturas", { recursive: true });
 const b = await chromium.launch();
 
 // Control: llenar el formulario como una persona y ver qué enlace arma Google.
-{
+if (process.env.CONTROL) {
   const c = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
   const p = await c.newPage();
   try {
@@ -65,6 +65,8 @@ for (const [equipo, ctx] of [["iphone", { ...devices["iPhone 13"], locale: "es-4
     for (const [n, r] of RUTAS.entries()) {
       const c = await b.newContext(ctx);
       const p = await c.newPage();
+      const fallas = [];
+      p.on("response", (x) => { if (x.status() >= 400) fallas.push(`${x.status()} ${x.url().slice(0, 90)}`); });
       const url = f(...r);
       try {
         await p.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
@@ -74,10 +76,10 @@ for (const [equipo, ctx] of [["iphone", { ...devices["iPhone 13"], locale: "es-4
         const resultados = /(Mejores vuelos|Vuelos de ida principales|Vuelos de salida|Otros vuelos|Top departing|Best departing|Departing flights)/i.test(cuerpo);
         const precios = (cuerpo.match(/US\$\s?\d|\$\d/g) ?? []).length;
         const ciudades = [r[0], r[1]].filter((x) => cuerpo.includes(x)).join("+");
-        console.log(`[${equipo}] ${nombre} ${r[0]}-${r[1]}: resultados=${resultados} precios=${precios} codigos=${ciudades || "-"}\n   final=${p.url().slice(0, 140)}\n   campos=${campos.join(" | ").slice(0, 300)}`);
-        if (n === 0) {
+        console.log(`[${equipo}] ${nombre} ${r[0]}-${r[1]}: resultados=${resultados} precios=${precios} codigos=${ciudades || "-"}\n   final=${p.url().slice(0, 140)}\n   campos=${campos.join(" | ").slice(0, 300)}\n   fallas=${fallas.slice(0, 6).join(" ; ")}`);
+        {
           console.log(`   texto=${cuerpo.slice(0, 400)}`);
-          await p.screenshot({ path: `capturas/${equipo}-${nombre}.png` });
+          await p.screenshot({ path: `capturas/${equipo}-${nombre}-${n}.png` });
         }
       } catch (e) { console.log(`[${equipo}] ${nombre} ${r[0]}-${r[1]}: ERROR ${e.message.split("\n")[0]}`); }
       await c.close();

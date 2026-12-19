@@ -16,6 +16,7 @@ export const REGIONES = [
   "Latinoamérica",
   "Europa",
   "Canadá",
+  "Otros",
 ] as const;
 export type Region = (typeof REGIONES)[number];
 
@@ -40,6 +41,7 @@ export type Oferta = {
   venceEn: string; // AAAA-MM-DD
   estado: EstadoOferta;
   ejemplo: boolean;
+  enlace?: string | null; // enlace al vendedor (afiliado), si existe
 };
 
 const r = "2026-12-18T14:30:00Z";

@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import type { Oferta, Region } from "@/lib/data";
 
 // Ofertas publicadas desde Supabase. Si aún no está configurado, la web usa los datos de ejemplo.
-export const revalidate = 300; // 5 minutos
+export const dynamic = "force-dynamic"; // lee las variables de Vercel al momento, no al compilar
 
 type Fila = {
   id: string; origen: string; destino: string; salida: string; regreso: string | null; precio_cents: number;
@@ -13,8 +13,10 @@ type Fila = {
 };
 
 export async function GET() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  // Acepta los nombres que pone la integración de Supabase en Vercel y los nuestros. Solo llaves públicas.
+  const e = process.env;
+  const url = e.NEXT_PUBLIC_SUPABASE_URL || e.SUPABASE_URL;
+  const key = e.NEXT_PUBLIC_SUPABASE_ANON_KEY || e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || e.SUPABASE_ANON_KEY || e.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return NextResponse.json({ fuente: "demo", ofertas: [] });
 
   const db = createClient(url, key, { auth: { persistSession: false } });
@@ -33,5 +35,5 @@ export async function GET() {
     precioAnteriorCents: f.precio_anterior_cents, escalas: f.escalas, equipaje: f.equipaje, fuente: f.vendedor,
     revisadoEn: f.revisado_en, venceEn: f.vence_en, estado: f.estado, ejemplo: false, enlace: f.enlace,
   }));
-  return NextResponse.json({ fuente: "supabase", ofertas });
+  return NextResponse.json({ fuente: "supabase", ofertas }, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } });
 }

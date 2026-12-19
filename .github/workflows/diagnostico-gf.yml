@@ -9,8 +9,8 @@ jobs:
       - run: |
           node scripts/diagnostico/google-flights.mjs "$URL1" "$URL2" "$URL3"
         env:
-          URL1: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTEyagcIARIDU0pVcgcIARIDTUFEGh4SCjIwMjctMDItMTlqBwgBEgNNQURyBwgBEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR"
-          URL2: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTEyagcIARIDU0pVcgcIARIDT1JEGh4SCjIwMjctMDItMTlqBwgBEgNPUkRyBwgBEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR"
-          URL3: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTEyagcIARIDU0pVcgcIARIDTUNPGh4SCjIwMjctMDItMTlqBwgBEgNNQ09yBwgBEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR"
+          URL1: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTEyagcIARIDU0pVcgcIARIDT1JEGh4SCjIwMjctMDItMTlqBwgBEgNPUkRyBwgBEgNTSlVAAUgBmAEB"
+          URL2: "https://www.google.com/travel/flights?hl=es-419&curr=USD#flt=SJU.ORD.2027-02-12*ORD.SJU.2027-02-19;c:USD;e:1;sd:1;t:f"
+          URL3: "https://www.google.com/flights?hl=es-419#flt=SJU.MCO.2027-02-12*MCO.SJU.2027-02-19;c:USD;e:1;sd:1;t:f"
       - uses: actions/upload-artifact@v4
         with: { name: capturas, path: "gf-*.png" }

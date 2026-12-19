@@ -5,3 +5,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: curl -s -w "\nHTTP %{http_code}\n" "https://saldelarutina.vercel.app/api/ofertas?d=$GITHUB_RUN_ID" | head -c 1500
+      - name: Rutas de todas las ofertas
+        run: |
+          curl -s "https://saldelarutina.vercel.app/api/ofertas?d=$GITHUB_RUN_ID-b" > o.json
+          node -e '
+            const j = JSON.parse(require("fs").readFileSync("o.json","utf8"));
+            const l = Array.isArray(j) ? j : (j.ofertas ?? j.data ?? Object.values(j).find(Array.isArray) ?? []);
+            console.log("total", l.length, "claves", Object.keys(l[0] ?? {}).join(","));
+            for (const o of l) console.log([o.origen, o.destino, o.salida, o.regreso, (o.enlace ?? "").match(/[?&]t=[^&]*/)?.[0] ?? (o.enlace ?? "").slice(0, 60)].join(" "));
+          '

@@ -97,6 +97,7 @@ export default function DetalleCrucero() {
             Ver en Expedia <IconoExterno />
           </a>
           <p className="ayuda" style={{ textAlign: "center" }}>
+            {!afiliado && "Te llevamos a Expedia con este puerto, naviera y fecha ya buscados. "}
             El precio cambia según la cabina y la fecha. Confirma el total, las tasas portuarias y las propinas antes de pagar.
             {afiliado && " Si reservas, podemos recibir una comisión sin costo extra para ti."}
           </p>

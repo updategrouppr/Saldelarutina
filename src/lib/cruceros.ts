@@ -1,6 +1,7 @@
 // Cruceros curados por el equipo. No hay API de precios de cruceros:
 // cada crucero se carga a mano (panel /admin o tabla "cruceros" en Supabase)
-// con su enlace de afiliado de Expedia.
+// con su enlace de afiliado de Expedia. Sin enlace propio, el botón abre la búsqueda de Expedia
+// con el puerto, la naviera y la fecha de ese crucero.
 
 export type EstadoCrucero = "borrador" | "publicado" | "vencido";
 
@@ -24,16 +25,51 @@ export type Crucero = {
   ejemplo: boolean;
 };
 
-// [PENDIENTE] Cuando Expedia apruebe a Christian, en Vercel → Environment Variables:
-// NEXT_PUBLIC_EXPEDIA_CRUCEROS_URL = su enlace de afiliado a la página de cruceros de Expedia.
-// Se usa cuando un crucero no tiene enlace propio.
-const CRUCEROS_EXPEDIA = "https://www.expedia.com/Cruises";
+// Códigos de naviera del buscador de cruceros de Expedia (salen en sus páginas
+// "Cruise-Line-Info", botón "View all sailings"). Las que no están aquí se buscan sin filtro de naviera.
+const NAVIERA_EXPEDIA: Record<string, number> = {
+  Carnival: 1, Celebrity: 2, Disney: 4, Norwegian: 6, Princess: 7, "Royal Caribbean": 8, MSC: 982,
+};
 
-export function enlaceExpedia(c: Pick<Crucero, "enlace">): { url: string; afiliado: boolean } {
-  if (c.enlace && /^https:\/\/([a-z0-9-]+\.)*expedia\.[a-z.]+\//i.test(c.enlace)) return { url: c.enlace, afiliado: true };
-  const general = process.env.NEXT_PUBLIC_EXPEDIA_CRUCEROS_URL;
-  if (general && /^https:\/\//.test(general)) return { url: general, afiliado: true };
-  return { url: CRUCEROS_EXPEDIA, afiliado: false };
+// Código de puerto del buscador de Expedia.
+const PUERTO_EXPEDIA: Record<string, string> = { "San Juan": "SJU" };
+
+function mdy(fecha: string, dias: number): string {
+  const d = new Date(`${fecha}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getUTCMonth() + 1)}/${p(d.getUTCDate())}/${d.getUTCFullYear()}`;
+}
+
+/** Búsqueda de Expedia ya llena con el puerto, la naviera y la fecha de salida de este crucero. */
+export function busquedaExpedia(c: Pick<Crucero, "naviera" | "puerto" | "salida">): string {
+  const q = new URLSearchParams({ siid: "1207601", lang: "1", searchcruise: "true" });
+  const puerto = PUERTO_EXPEDIA[c.puerto.trim()];
+  if (puerto) q.set("departureports", puerto);
+  const naviera = NAVIERA_EXPEDIA[c.naviera];
+  if (naviera) q.set("cruiseline", String(naviera));
+  if (/^\d{4}-\d{2}-\d{2}$/.test(c.salida)) {
+    // Margen de 2 días por si la naviera mueve la hora o la fecha de salida.
+    q.set("startdate", mdy(c.salida, -2));
+    q.set("enddate", mdy(c.salida, 2));
+  }
+  q.set("sortcolumn", "departureDate");
+  q.set("sortorder", "asc");
+  return `https://www.expedia.com/swift/cruise?${q}`;
+}
+
+/**
+ * Enlace del botón "Ver en Expedia":
+ * 1. El enlace de afiliado que se pegó para ese crucero en /admin (lleva comisión).
+ * 2. Si no hay, la búsqueda de Expedia con su puerto, naviera y fecha (sin comisión).
+ */
+export function enlaceExpedia(c: Pick<Crucero, "enlace" | "naviera" | "puerto" | "salida">): { url: string; afiliado: boolean } {
+  if (c.enlace && esEnlaceExpedia(c.enlace)) return { url: c.enlace, afiliado: true };
+  return { url: busquedaExpedia(c), afiliado: false };
+}
+
+export function esEnlaceExpedia(url: string): boolean {
+  return /^https:\/\/([a-z0-9-]+\.)*expedia\.[a-z.]+\//i.test(url.trim());
 }
 
 export function regresoCrucero(c: Pick<Crucero, "salida" | "noches">): string {

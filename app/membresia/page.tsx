@@ -53,7 +53,7 @@ export default function Membresia() {
           <Link className="btn btn-sec" href="/explorar">Explorar ofertas</Link>
         </section>
 
-        <section className="caja" style={{ display: "grid", gap: 16, alignContent: "start", background: "var(--negro)", color: "var(--marfil)", boxShadow: "0 6px 0 var(--cian)" }} aria-labelledby="p-premium">
+        <section className="caja" style={{ display: "grid", gap: 16, alignContent: "start", background: "var(--negro)", color: "var(--marfil)", boxShadow: "var(--sombra)" }} aria-labelledby="p-premium">
           <span className="chip chip-amarillo" style={{ justifySelf: "start" }}>Plan mensual</span>
           <h2 id="p-premium" style={{ fontSize: "1.5rem" }}>Premium</h2>
           <p className="precio" style={{ color: "var(--amarillo)" }}>

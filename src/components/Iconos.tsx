@@ -29,3 +29,24 @@ export const IconoExterno = (p: P) => (
 export const IconoCheck = (p: P) => (
   <svg {...base} {...p}><path d="m5 12 5 5L20 7" /></svg>
 );
+export const IconoIntercambio = (p: P) => (
+  <svg {...base} {...p}><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" /></svg>
+);
+export const IconoCama = (p: P) => (
+  <svg {...base} {...p}><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" /><circle cx="7" cy="10.5" r="1.5" /></svg>
+);
+export const IconoMaleta = (p: P) => (
+  <svg {...base} {...p}><rect x="4" y="7" width="16" height="13" rx="2" /><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 13h16" /></svg>
+);
+export const IconoChispa = (p: P) => (
+  <svg {...base} {...p}><path d="M12 3c.5 4 2 5.5 6 6-4 .5-5.5 2-6 6-.5-4-2-5.5-6-6 4-.5 5.5-2 6-6zM19 15c.2 1.6.8 2.2 2.4 2.4-1.6.2-2.2.8-2.4 2.4-.2-1.6-.8-2.2-2.4-2.4 1.6-.2 2.2-.8 2.4-2.4z" /></svg>
+);
+export const IconoIzq = (p: P) => (
+  <svg {...base} {...p}><path d="M15 6l-6 6 6 6" /></svg>
+);
+export const IconoDer = (p: P) => (
+  <svg {...base} {...p}><path d="M9 6l6 6-6 6" /></svg>
+);
+export const IconoLupa = (p: P) => (
+  <svg {...base} {...p}><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+);

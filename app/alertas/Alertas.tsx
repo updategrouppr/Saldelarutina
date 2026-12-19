@@ -22,6 +22,8 @@ export function Alertas() {
   const [estado, setEstado] = useState("");
 
   const activas = alertas.filter((a) => a.activa).length;
+  const [pestana, setPestana] = useState<"activas" | "pausa">("activas");
+  const visibles = alertas.filter((a) => (pestana === "activas" ? a.activa : !a.activa));
   const limite = activas >= PREMIUM.alertasActivas;
 
   function revisar(e: React.FormEvent) {
@@ -97,7 +99,7 @@ export function Alertas() {
         {limite && <p className="ayuda">Llegaste al máximo de {PREMIUM.alertasActivas} alertas activas. Pausa una para crear otra.</p>}
 
         {confirmando && (
-          <div className="caja" style={{ background: "var(--cian)", display: "grid", gap: 12 }} role="region" aria-label="Confirmar alerta">
+          <div className="caja" style={{ background: "var(--cian-claro)", display: "grid", gap: 12, boxShadow: "none" }} role="region" aria-label="Confirmar alerta">
             <p style={{ fontWeight: 700 }}>Te avisaremos de vuelos de {resumen}.</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               <button type="button" className="btn" onClick={activar}>Activar alerta</button>
@@ -109,9 +111,15 @@ export function Alertas() {
       </section>
 
       <section aria-labelledby="activas" style={{ display: "grid", gap: 16 }}>
-        <h2 id="activas" style={{ fontSize: "1.5rem" }}>Tus alertas ({alertas.length})</h2>
-        {listo && alertas.length === 0 && <p className="bajada">Todavía no tienes alertas.</p>}
-        {alertas.map((a) => {
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", justifyContent: "space-between" }}>
+          <h2 id="activas" style={{ fontSize: "1.5rem" }}>Tus alertas</h2>
+          <div className="pestanas" role="tablist" aria-label="Filtrar alertas">
+            <button type="button" role="tab" aria-selected={pestana === "activas"} onClick={() => setPestana("activas")}>Activas<small>{activas}</small></button>
+            <button type="button" role="tab" aria-selected={pestana === "pausa"} onClick={() => setPestana("pausa")}>En pausa<small>{alertas.length - activas}</small></button>
+          </div>
+        </div>
+        {listo && visibles.length === 0 && <p className="bajada">{pestana === "activas" ? "No tienes alertas activas." : "No tienes alertas en pausa."}</p>}
+        {visibles.map((a) => {
           const hits = publicadas.filter((o) => coincide(a, o));
           return (
             <article key={a.id} className="caja" style={{ display: "grid", gap: 16, opacity: a.activa ? 1 : 0.7 }}>

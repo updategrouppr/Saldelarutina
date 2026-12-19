@@ -73,3 +73,12 @@ export function enlaceGoogleFlights(o: Oferta): string {
     : `One way flights from ${o.origen} to ${o.destino} on ${o.salida}`;
   return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}`;
 }
+
+const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+
+/** "vie 12/2" al estilo de los buscadores. */
+export function diaCorto(iso: string): string {
+  const [a, m, d] = iso.split("-").map(Number);
+  const dia = new Date(Date.UTC(a, m - 1, d)).getUTCDay();
+  return `${DIAS[dia]} ${d}/${m}`;
+}

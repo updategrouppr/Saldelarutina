@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconoBrujula, IconoCampana, IconoCasa, IconoMarcador, IconoPersona } from "./Iconos";
+import { useEffect, useRef, useState } from "react";
+import { IconoBrujula, IconoCampana, IconoCasa, IconoChispa, IconoLupa, IconoMarcador, IconoPersona } from "./Iconos";
+import { useStore } from "@/lib/store";
 
 const ESCRITORIO = [
   { href: "/explorar", texto: "Explorar" },
@@ -26,18 +28,25 @@ function activo(path: string, href: string) {
 
 export function Cabecera() {
   const path = usePathname();
+  const { perfil } = useStore();
   return (
     <>
       <a className="saltar" href="#contenido">Saltar al contenido</a>
       <div className="aviso-demo" role="note">
-        <strong>Versión de prueba.</strong> Las tarifas son ejemplos y no se puede comprar ni cobrar todavía.
+        Versión de prueba: las tarifas son ejemplos y todavía no se cobra nada.
       </div>
       <header className="cabecera">
         <div className="contenedor">
-          <Link href="/" aria-label="Sal de la Rutina, ir al inicio">
+          <Link href="/" aria-label="Sal de la Rutina, ir al inicio" style={{ flex: "none" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/claro.svg" alt="" width={160} height={57} style={{ width: 160, height: "auto" }} />
+            <img src="/oscuro.svg" alt="" width={150} height={53} style={{ width: 150, height: "auto" }} />
           </Link>
+          {path !== "/" && (
+            <Link href={`/explorar?origen=${perfil.origen}`} className="mini-buscador" aria-label="Buscar vuelos">
+              Ida y vuelta <span>·</span> {perfil.origen} <span>⇄ Cualquier lugar</span> <span>· 1 adulto</span>
+              <b>Buscar</b>
+            </Link>
+          )}
           <nav aria-label="Principal">
             {ESCRITORIO.map((l) => (
               <Link key={l.href} href={l.href} aria-current={activo(path, l.href) ? "page" : undefined}>
@@ -45,6 +54,9 @@ export function Cabecera() {
               </Link>
             ))}
           </nav>
+          <Link href={`/explorar?origen=${perfil.origen}`} className="btn btn-fantasma btn-redondo" aria-label="Buscar vuelos" style={{ marginLeft: "auto" }} data-solo-movil>
+            <IconoLupa />
+          </Link>
         </div>
       </header>
       <nav className="barra-movil" aria-label="Navegación móvil">
@@ -55,7 +67,45 @@ export function Cabecera() {
           </Link>
         ))}
       </nav>
+      <Asistente />
     </>
+  );
+}
+
+/** Pastilla flotante del asistente. El chatbot llega en V2; por ahora orienta. */
+function Asistente() {
+  const [abierto, setAbierto] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const path = usePathname();
+
+  useEffect(() => setAbierto(false), [path]);
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setAbierto(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setAbierto(false); };
+    document.addEventListener("mousedown", fuera);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", fuera); document.removeEventListener("keydown", esc); };
+  }, [abierto]);
+
+  if (path.startsWith("/admin")) return null;
+
+  return (
+    <div className="asistente" ref={ref}>
+      {abierto && (
+        <div className="asistente-panel" role="dialog" aria-label="Asistente de vuelos">
+          <p style={{ fontWeight: 900, fontSize: "1.125rem" }}>Pregúntame por vuelos</p>
+          <p className="ayuda">
+            Muy pronto podrás escribir cosas como «Quiero ir a Madrid en mayo por menos de $500» y te ayudo a buscar y a crear la alerta.
+          </p>
+          <Link className="btn btn-chico" href="/alertas">Mientras tanto, crea una alerta</Link>
+        </div>
+      )}
+      <button type="button" className="asistente-pastilla" aria-expanded={abierto} aria-label="Pregúntame por vuelos" onClick={() => setAbierto((v) => !v)}>
+        <span className="punto"><IconoChispa /></span>
+        <span className="texto">Pregúntame por vuelos</span>
+      </button>
+    </div>
   );
 }
 
@@ -66,12 +116,12 @@ export function Pie() {
         <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 360 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/oscuro.svg" alt="Sal de la Rutina" width={160} height={57} style={{ width: 160, height: "auto" }} />
-          <p style={{ fontSize: ".875rem" }}>
+          <p style={{ fontSize: ".875rem", color: "var(--gris-claro)" }}>
             Encontramos ofertas desde tu aeropuerto y te avisamos cuando aparece un viaje que encaja contigo. El boleto se
             compra y se paga en la web de la aerolínea o agencia.
           </p>
         </div>
-        <nav aria-label="Enlaces del pie" style={{ display: "grid", gap: 8, fontSize: ".875rem" }}>
+        <nav aria-label="Enlaces del pie" style={{ display: "grid", gap: 8, fontSize: ".875rem", alignContent: "start" }}>
           <a href="/membresia#preguntas">Preguntas frecuentes</a>
           <span>Términos y condiciones [PENDIENTE]</span>
           <span>Privacidad y cookies [PENDIENTE]</span>

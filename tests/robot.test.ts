@@ -4,7 +4,7 @@ import { coincide, debeAvisar, evaluarPrecio, mejoresPorDestino, normalizar, cla
 import { regionDe } from "../scripts/robot/regiones";
 import { cuerpoTexto } from "../scripts/robot/correo";
 import { enlaceAfiliado } from "../scripts/robot/travelpayouts";
-import { correr } from "../scripts/robot/index";
+import { correr, urlSupabase, tipoLlave } from "../scripts/robot/index";
 
 const hoy = new Date("2026-12-19T12:00:00Z");
 
@@ -101,4 +101,18 @@ test("ejecución en modo prueba con una API falsa", async () => {
   assert.equal(r.consultas, 12, "SJU y BQN × 6 meses");
   assert.ok(r.ofertas > 0);
   assert.ok(r.errores.some((e) => e.startsWith("PSE")), "registra la fuente caída");
+});
+
+test("acepta la URL de Supabase completa o solo el ID", () => {
+  assert.equal(urlSupabase("abcdefghijklmnopqrst"), "https://abcdefghijklmnopqrst.supabase.co");
+  assert.equal(urlSupabase("https://abcd1234xyz.supabase.co/"), "https://abcd1234xyz.supabase.co");
+  assert.equal(urlSupabase("https://abcd1234xyz.supabase.co/rest/v1/"), "https://abcd1234xyz.supabase.co");
+});
+
+test("distingue la llave secreta de la pública", () => {
+  const jwt = (rol: string) => ["e30", Buffer.from(JSON.stringify({ role: rol })).toString("base64url"), "x"].join(".");
+  assert.equal(tipoLlave("sb_secret_abc"), "secreta");
+  assert.equal(tipoLlave("sb_publishable_abc"), "publica");
+  assert.equal(tipoLlave(jwt("service_role")), "secreta");
+  assert.equal(tipoLlave(jwt("anon")), "publica");
 });

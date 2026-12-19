@@ -35,8 +35,58 @@ function mesesSiguientes(hoy: Date, n: number): string[] {
   return out;
 }
 
+// Acepta la URL completa del proyecto o solo su ID ("abcd1234" → https://abcd1234.supabase.co).
+export function urlSupabase(valor: string): string {
+  const v = valor.trim().replace(/\/+$/, "");
+  if (!v) return "";
+  if (/^https?:\/\//i.test(v)) return v.replace(/\/(rest|auth)\/v1.*$/i, "");
+  if (/^[a-z0-9]{10,40}$/i.test(v)) return `https://${v.toLowerCase()}.supabase.co`;
+  return v;
+}
+
+// Dice qué tipo de llave es, sin mostrarla. El robot necesita la "Secret" (o la service_role antigua).
+export function tipoLlave(llave: string): "secreta" | "publica" | "desconocida" {
+  const k = llave.trim();
+  if (k.startsWith("sb_secret_")) return "secreta";
+  if (k.startsWith("sb_publishable_")) return "publica";
+  const partes = k.split(".");
+  if (partes.length === 3) {
+    try {
+      const rol = JSON.parse(Buffer.from(partes[1], "base64url").toString("utf8")).role;
+      if (rol === "service_role") return "secreta";
+      if (rol === "anon") return "publica";
+    } catch { /* no es JWT */ }
+  }
+  return "desconocida";
+}
+
+export function configSupabase(): { url: string; llave: string; problema: string | null } {
+  const url = urlSupabase(env("SUPABASE_URL", false));
+  const llave = env("SUPABASE_SERVICE_ROLE_KEY", false);
+  if (!url) return { url, llave, problema: "Falta la URL o el ID del proyecto de Supabase" };
+  if (!/^https:\/\/[^/]+$/.test(url)) return { url, llave, problema: "La URL de Supabase no parece válida (debe ser https://xxxx.supabase.co o solo el ID)" };
+  if (!llave) return { url, llave, problema: "Falta la llave de Supabase" };
+  if (tipoLlave(llave) === "publica") return { url, llave, problema: "La llave de Supabase es la Publishable (pública); el robot necesita la Secret key" };
+  return { url, llave, problema: null };
+}
+
 const hoyISO = (d: Date) => d.toISOString().slice(0, 10);
 const masDias = (d: Date, n: number) => new Date(d.getTime() + n * 86400000);
+
+// En modo prueba: solo lee (no escribe) para confirmar que la conexión y las tablas sirven.
+async function revisarSupabase(cfg: ReturnType<typeof configSupabase>) {
+  if (cfg.problema) { console.log(`Supabase: ⚠️ ${cfg.problema}`); return; }
+  console.log(`Supabase: proyecto ${new URL(cfg.url).hostname} · llave ${tipoLlave(cfg.llave)}`);
+  try {
+    const lector = createClient(cfg.url, cfg.llave, { auth: { persistSession: false } });
+    for (const tabla of ["destinos", "observaciones", "ofertas", "perfiles", "alertas", "avisos", "ejecuciones"]) {
+      const { error, count } = await lector.from(tabla).select("*", { count: "exact", head: true });
+      console.log(`  tabla ${tabla}: ${error ? "⚠️ " + error.message : `ok (${count ?? 0} filas)`}`);
+    }
+  } catch (e) {
+    console.log(`Supabase: ⚠️ no conecta (${(e as Error).message})`);
+  }
+}
 
 export async function correr({ fetcher = fetch, ahora = new Date() }: { fetcher?: typeof fetch; ahora?: Date } = {}) {
   const prueba = process.env.MODO === "prueba";
@@ -44,7 +94,10 @@ export async function correr({ fetcher = fetch, ahora = new Date() }: { fetcher?
   const marker = env("TRAVELPAYOUTS_MARKER", false);
   const sitio = (env("SITIO_URL", false) || "https://saldelarutina.vercel.app").replace(/\/$/, "");
   const meses = Number(env("MESES_ADELANTE", false) || 6);
-  const db: SupabaseClient | null = prueba ? null : createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+  const cfg = configSupabase();
+  if (!prueba && cfg.problema) throw new Error(cfg.problema);
+  const db: SupabaseClient | null = prueba ? null : createClient(cfg.url, cfg.llave, { auth: { persistSession: false } });
+  if (prueba) await revisarSupabase(cfg);
 
   const resumen = { consultas: 0, observaciones: 0, ofertas: 0, avisos: 0, errores: [] as string[] };
   let ejecucionId: number | null = null;

@@ -34,8 +34,9 @@ jobs:
           MODO: ${{ inputs.modo == 'prueba' && 'prueba' || 'real' }}
           TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
           TRAVELPAYOUTS_MARKER: ${{ secrets.TRAVELPAYOUTS_MARKER }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Acepta varios nombres para el mismo dato (URL completa o solo el ID del proyecto).
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.SUPABASE_PROJECT_URL || secrets.SUPABASE_PROJECT_ID || secrets.SUPABASE_PROJECT_REF || secrets.SUPABASE_PROJECT }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_SECRET_KEY || secrets.APIKEY_SUPABASE }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           CORREO_REMITENTE: ${{ vars.CORREO_REMITENTE }}
           SITIO_URL: ${{ vars.SITIO_URL }}

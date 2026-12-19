@@ -1,0 +1,7 @@
+name: Diagnóstico de la web
+on: workflow_dispatch
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -s -w "\nHTTP %{http_code}\n" "https://saldelarutina.vercel.app/api/ofertas?d=$GITHUB_RUN_ID" | head -c 1500

@@ -114,11 +114,14 @@ export default function Detalle() {
         <div id="salida-proveedor" className="caja" role="region" aria-label="Antes de salir" style={{ display: "grid", gap: 16, background: "var(--cian-claro)" }}>
           <h2 style={{ fontSize: "1.375rem" }}>Antes de salir</h2>
           <p>
-            Vas a buscar este vuelo en Google Flights. El boleto lo vende <strong>{o.fuente}</strong> y lo pagas allí. Confirma el total, el
+            {o.enlace ? <>Vas a ver este vuelo en <strong>{o.fuente}</strong>. Si compras, podemos recibir una comisión sin costo extra para ti.</> : <>Vas a buscar este vuelo en Google Flights. El boleto lo vende <strong>{o.fuente}</strong> y lo pagas allí.</>} Confirma el total, el
             equipaje y las condiciones antes de pagar. Cambios y reembolsos se gestionan con el vendedor.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            <a className="btn btn-oscuro" href={enlaceGoogleFlights(o)} target="_blank" rel="noopener noreferrer">Abrir Google Flights <IconoExterno /></a>
+            {o.enlace && /^https:\/\/(www\.)?aviasales\.com\//.test(o.enlace) && (
+              <a className="btn btn-oscuro" href={o.enlace} target="_blank" rel="noopener noreferrer sponsored">Abrir {o.fuente} <IconoExterno /></a>
+            )}
+            <a className={o.enlace ? "btn btn-sec" : "btn btn-oscuro"} href={enlaceGoogleFlights(o)} target="_blank" rel="noopener noreferrer">{o.enlace ? "Comparar en Google Flights" : "Abrir Google Flights"} <IconoExterno /></a>
             <button type="button" className="btn btn-sec" onClick={() => setAviso(false)}>Seguir aquí</button>
           </div>
         </div>

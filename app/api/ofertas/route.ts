@@ -1,0 +1,37 @@
+import { createClient } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
+import type { Oferta, Region } from "@/lib/data";
+
+// Ofertas publicadas desde Supabase. Si aún no está configurado, la web usa los datos de ejemplo.
+export const revalidate = 300; // 5 minutos
+
+type Fila = {
+  id: string; origen: string; destino: string; salida: string; regreso: string | null; precio_cents: number;
+  precio_anterior_cents: number | null; aerolinea: string; escalas: number; equipaje: string; vendedor: string;
+  enlace: string | null; estado: Oferta["estado"]; revisado_en: string; vence_en: string;
+  destinos: { ciudad: string; pais: string; region: string } | null;
+};
+
+export async function GET() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return NextResponse.json({ fuente: "demo", ofertas: [] });
+
+  const db = createClient(url, key, { auth: { persistSession: false } });
+  const { data, error } = await db
+    .from("ofertas")
+    .select("id,origen,destino,salida,regreso,precio_cents,precio_anterior_cents,aerolinea,escalas,equipaje,vendedor,enlace,estado,revisado_en,vence_en,destinos(ciudad,pais,region)")
+    .in("estado", ["publicada", "vencida"])
+    .order("precio_cents")
+    .limit(1000);
+  if (error) return NextResponse.json({ fuente: "error", ofertas: [] }, { status: 502 });
+
+  const ofertas: Oferta[] = (data as unknown as Fila[]).map((f) => ({
+    id: f.id, origen: f.origen, destino: f.destino,
+    ciudad: f.destinos?.ciudad ?? f.destino, pais: f.destinos?.pais ?? "", region: (f.destinos?.region ?? "Otros") as Region,
+    aerolinea: f.aerolinea, salida: f.salida, regreso: f.regreso, precioCents: f.precio_cents,
+    precioAnteriorCents: f.precio_anterior_cents, escalas: f.escalas, equipaje: f.equipaje, fuente: f.vendedor,
+    revisadoEn: f.revisado_en, venceEn: f.vence_en, estado: f.estado, ejemplo: false, enlace: f.enlace,
+  }));
+  return NextResponse.json({ fuente: "supabase", ofertas });
+}

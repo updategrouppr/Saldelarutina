@@ -62,6 +62,17 @@ function nuevoId() {
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [estado, setEstado] = useState<Estado>(INICIAL);
   const [listo, setListo] = useState(false);
+  const [remotas, setRemotas] = useState<Oferta[] | null>(null);
+
+  // Ofertas reales del robot (Supabase). Si no hay, se quedan los ejemplos.
+  useEffect(() => {
+    fetch("/api/ofertas")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { fuente: string; ofertas: Oferta[] } | null) => {
+        if (j?.fuente === "supabase" && j.ofertas.length) setRemotas(j.ofertas);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     try {
@@ -79,9 +90,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const ofertas = useMemo(() => {
     const propias = new Map(estado.ofertasPropias.map((o) => [o.id, o]));
-    const base = OFERTAS_DEMO.filter((o) => !propias.has(o.id));
+    const base = (remotas ?? OFERTAS_DEMO).filter((o) => !propias.has(o.id));
     return [...estado.ofertasPropias, ...base];
-  }, [estado.ofertasPropias]);
+  }, [estado.ofertasPropias, remotas]);
 
   const publicadas = useMemo(
     () => ofertas.filter((o) => o.estado === "publicada").sort((a, b) => a.precioCents - b.precioCents),

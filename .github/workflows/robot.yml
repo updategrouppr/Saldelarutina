@@ -1,0 +1,41 @@
+name: Robot de precios
+
+on:
+  schedule:
+    # 4 veces al día (UTC). 10:15, 16:15, 22:15 y 04:15 en Puerto Rico.
+    - cron: "15 2,8,14,20 * * *"
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "prueba = no guarda ni manda correos"
+        required: false
+        default: "real"
+        type: choice
+        options: [real, prueba]
+
+concurrency:
+  group: robot-precios
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Revisar precios
+        run: npx tsx scripts/robot/index.ts
+        env:
+          MODO: ${{ inputs.modo == 'prueba' && 'prueba' || 'real' }}
+          TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+          TRAVELPAYOUTS_MARKER: ${{ secrets.TRAVELPAYOUTS_MARKER }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          CORREO_REMITENTE: ${{ vars.CORREO_REMITENTE }}
+          SITIO_URL: ${{ vars.SITIO_URL }}

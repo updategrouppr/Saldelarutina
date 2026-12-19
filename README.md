@@ -50,3 +50,24 @@ Montserrat 900 títulos, 700 precios y botones, 500 texto. Controles de 44 px o 
 - **Validar el enlace de Google Flights**: usa el parámetro `q`, que no está documentado oficialmente. Si deja de funcionar, usar `https://www.google.com/travel/flights` y ofrecer copiar ruta y fechas.
 - Páginas legales: términos, privacidad y cookies, cancelación y reembolsos, divulgación de afiliados.
 - Confirmar impuestos, país y procesador de pagos.
+
+## Robot de precios (rama `automatico`)
+
+`scripts/robot/` revisa precios 4 veces al día con GitHub Actions (`.github/workflows/robot.yml`):
+
+1. Pide a Travelpayouts (API de datos de Aviasales) las tarifas ida y vuelta desde SJU, BQN y PSE para los próximos 6 meses. Son precios de una caché de búsquedas de 2 a 7 días, no en tiempo real.
+2. Guarda cada precio en `observaciones` (historial).
+3. Publica en `ofertas` la más barata por destino y mes. Marca "bajó" solo con un precio previo del mismo itinerario y "precio bajo" con 15 % bajo la mediana de 30 días (mínimo 10 días observados).
+4. Vence lo que el robot deja de ver en 2 días o lo que ya salió.
+5. Manda un correo (Resend) a los miembros Premium cuya alerta cumple ("menos de" es estricto), máximo uno por alerta cada 24 h salvo otra bajada de 10 %, sin repetir.
+
+Las ofertas cargadas a mano (`origen_dato = 'manual'`) no las toca el robot.
+
+```bash
+npm test                      # reglas del robot y una ejecución con API falsa
+MODO=prueba npm run robot     # con TRAVELPAYOUTS_TOKEN: consulta real sin guardar ni mandar correos
+```
+
+Base de datos: `supabase/migrations/0001_inicio.sql`. Variables: `.env.example`.
+
+Pendiente de validar: el formato del enlace de afiliado con `marker` (usar el formulario de enlaces de Travelpayouts).

@@ -5,6 +5,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: curl -s -w "\nHTTP %{http_code}\n" "https://saldelarutina.vercel.app/api/ofertas?d=$GITHUB_RUN_ID" | head -c 1500
+      - name: Cruceros
+        run: |
+          echo "== /api/cruceros"; curl -s -w "\nHTTP %{http_code}\n" "https://saldelarutina.vercel.app/api/cruceros?d=$GITHUB_RUN_ID" | head -c 3000
+          echo; echo "== /cruceros"; curl -s -o /tmp/c.html -w "HTTP %{http_code}\n" "https://saldelarutina.vercel.app/cruceros"
+          echo "== /cruceros/rc-sju-caribe-sur-feb"; curl -s -o /tmp/d.html -w "HTTP %{http_code}\n" "https://saldelarutina.vercel.app/cruceros/rc-sju-caribe-sur-feb"
+          echo "== chunks con expedia"; for js in $(grep -o '/_next/static/chunks/[^"]*\.js' /tmp/d.html | sort -u); do curl -s "https://saldelarutina.vercel.app$js" | grep -o 'https://[a-z./]*expedia[^"]\{0,120\}' ; done | sort -u
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          for u in https://www.expedia.com/Cruises https://www.expedia.com/cruises https://www.expedia.com/Cruise-Search; do echo "== $u"; curl -s -o /dev/null -A "$UA" -L --max-redirs 5 -w "HTTP %{http_code} final=%{url_effective}\n" "$u"; done
       - name: Rutas de todas las ofertas
         run: |
           curl -s "https://saldelarutina.vercel.app/api/ofertas?d=$GITHUB_RUN_ID-b" > o.json

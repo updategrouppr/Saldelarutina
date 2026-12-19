@@ -71,3 +71,16 @@ MODO=prueba npm run robot     # con TRAVELPAYOUTS_TOKEN: consulta real sin guard
 Base de datos: `supabase/migrations/0001_inicio.sql`. Variables: `.env.example`.
 
 Pendiente de validar: el formato del enlace de afiliado con `marker` (usar el formulario de enlaces de Travelpayouts).
+
+## Dónde va cada llave
+
+| Dónde | Nombre | Qué es |
+|---|---|---|
+| GitHub → Secrets (Actions) | `TRAVELPAYOUTS_TOKEN` | Token de API de Travelpayouts |
+| GitHub → Secrets (Actions) | `TRAVELPAYOUTS_MARKER` | Tu ID de socio de Travelpayouts |
+| GitHub → Secrets (Actions) | `SUPABASE_URL` o `SUPABASE_PROJECT_…` | URL o ID del proyecto de Supabase |
+| GitHub → Secrets (Actions) | `SUPABASE_SERVICE_ROLE_KEY` o `APIKEY_SUPABASE` | **Secret** key de Supabase (nunca en Vercel) |
+| Vercel → Environment Variables | `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto de Supabase |
+| Vercel → Environment Variables | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | **Publishable** key de Supabase |
+
+Después de cambiar variables en Vercel hay que redesplegar. En Supabase, corre `supabase/migrations/0001_inicio.sql` y luego `0002_permisos.sql`.

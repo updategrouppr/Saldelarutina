@@ -7,9 +7,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: |
-          node scripts/diagnostico/google-flights.mjs "$URL1" "$URL2"
+          node scripts/diagnostico/google-flights.mjs "$URL1" "$URL2" "$URL3"
         env:
-          URL1: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI2LTEyLTIyagcIARIDU0pVcgcIARIDT1JEGh4SCjIwMjctMDEtMTBqBwgBEgNPUkRyBwgBEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR"
-          URL2: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI2LTEyLTIyagcIARIDU0pVcgcIARIDTUFEGh4SCjIwMjctMDEtMTBqBwgBEgNNQURyBwgBEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR"
+          URL1: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTEyagcIARIDU0pVcgcIARIDTUFEGh4SCjIwMjctMDItMTlqBwgBEgNNQURyBwgBEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR"
+          URL2: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTEyagcIARIDU0pVcgcIARIDT1JEGh4SCjIwMjctMDItMTlqBwgBEgNPUkRyBwgBEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR"
+          URL3: "https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAyLTEyagcIARIDU0pVcgcIARIDTUNPGh4SCjIwMjctMDItMTlqBwgBEgNNQ09yBwgBEgNTSlVAAUgBmAEB&curr=USD&hl=es-419&gl=PR"
       - uses: actions/upload-artifact@v4
         with: { name: capturas, path: "gf-*.png" }

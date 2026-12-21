@@ -77,7 +77,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Cruceros cargados en Supabase. Si no hay, se quedan los ejemplos.
   useEffect(() => {
-    fetch("/api/cruceros")
+    fetch("/api/cruceros", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { fuente: string; cruceros: Crucero[] } | null) => {
         if (j?.fuente === "supabase" && j.cruceros.length) setCrucerosRemotos(j.cruceros);
@@ -87,14 +87,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Ofertas reales del robot (Supabase). Si no hay, se quedan los ejemplos.
+  // Se vuelven a pedir al regresar a la pestaña y cada 10 minutos, para ver lo nuevo sin recargar.
   useEffect(() => {
-    fetch("/api/ofertas")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: { fuente: string; ofertas: Oferta[] } | null) => {
-        if (j?.fuente === "supabase" && j.ofertas.length) setRemotas(j.ofertas);
-      })
-      .catch(() => {})
-      .finally(() => setPendientes((n) => n - 1));
+    let primera = true;
+    const traer = () =>
+      fetch("/api/ofertas", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j: { fuente: string; ofertas: Oferta[] } | null) => {
+          if (j?.fuente === "supabase" && j.ofertas.length) setRemotas(j.ofertas);
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (primera) setPendientes((n) => n - 1);
+          primera = false;
+        });
+    traer();
+    const alVolver = () => {
+      if (document.visibilityState === "visible") traer();
+    };
+    document.addEventListener("visibilitychange", alVolver);
+    const reloj = setInterval(alVolver, 10 * 60 * 1000);
+    return () => {
+      document.removeEventListener("visibilitychange", alVolver);
+      clearInterval(reloj);
+    };
   }, []);
 
   useEffect(() => {

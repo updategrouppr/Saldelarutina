@@ -4,6 +4,9 @@ import type { Crucero } from "@/lib/cruceros";
 
 // Cruceros publicados desde Supabase (tabla "cruceros"). Sin configurar: la web usa los ejemplos.
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
+// Sin caché en Vercel ni en el navegador: cada visita trae lo último que guardó el robot.
+const SIN_CACHE = { "Cache-Control": "no-store, max-age=0" };
 
 type Fila = {
   id: string; naviera: string; barco: string; puerto: string; destino: string; escalas: string[] | null; salida: string;
@@ -24,7 +27,7 @@ export async function GET() {
   const key = e.NEXT_PUBLIC_SUPABASE_ANON_KEY || e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || e.SUPABASE_ANON_KEY || e.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return NextResponse.json({ fuente: "demo", cruceros: [] });
   try {
-    const db = createClient(normalizarUrl(url), key.trim(), { auth: { persistSession: false } });
+    const db = createClient(normalizarUrl(url), key.trim(), { auth: { persistSession: false }, global: { fetch: (u, i) => fetch(u, { ...i, cache: "no-store" }) } });
     const { data, error } = await db.from("cruceros").select("*").in("estado", ["publicado", "vencido"]).order("salida").limit(500);
     // Si la tabla aún no existe, se siguen viendo los ejemplos.
     if (error) return NextResponse.json({ fuente: "demo", detalle: error.message, cruceros: [] });
@@ -34,7 +37,7 @@ export async function GET() {
       cabina: f.cabina, incluye: f.incluye, enlace: f.enlace, revisadoEn: f.revisado_en, venceEn: f.vence_en,
       estado: f.vence_en < new Date().toISOString().slice(0, 10) ? "vencido" : f.estado, ejemplo: false,
     }));
-    return NextResponse.json({ fuente: "supabase", cruceros }, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } });
+    return NextResponse.json({ fuente: "supabase", cruceros }, { headers: SIN_CACHE });
   } catch (err) {
     return NextResponse.json({ fuente: "demo", detalle: (err as Error).message, cruceros: [] });
   }

@@ -2,8 +2,8 @@ name: Robot de precios
 
 on:
   schedule:
-    # 4 veces al día (UTC). 10:15, 16:15, 22:15 y 04:15 en Puerto Rico.
-    - cron: "15 2,8,14,20 * * *"
+    # Cada 6 horas (UTC). 12:15 a. m., 6:15 a. m., 12:15 p. m. y 6:15 p. m. en Puerto Rico.
+    - cron: "15 4,10,16,22 * * *"
   workflow_dispatch:
     inputs:
       modo:
